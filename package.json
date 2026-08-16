@@ -28,6 +28,7 @@
     "@package/react": "workspace:*",
     "@package/shared": "workspace:*",
     "@tanstack/react-form": "catalog:",
+    "es-toolkit": "catalog:",
     "yup": "^1.7.1"
   },
   "devDependencies": {
