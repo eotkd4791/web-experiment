@@ -1,14 +1,9 @@
-import { createContext, PropsWithChildren, useCallback, useContext, useMemo, useState } from 'react';
-import { Toaster, ToastType } from './Toast.types';
+import { createContext, PropsWithChildren, useContext, useMemo, useRef, useState } from 'react';
+import { Toast, Toaster } from './Toast.types';
+import { noop } from 'es-toolkit';
 
-interface Toast {
-  type: ToastType;
-  message: string;
-  goneAfter: number;
-}
-
-const initialState: { toast: Array<Toast>; toaster: Toaster } = {
-  toast: [],
+const initialState: { toasts: Toast[]; toaster: Toaster } = {
+  toasts: [],
   toaster: {
     success: noop,
     error: noop,
@@ -18,35 +13,38 @@ const initialState: { toast: Array<Toast>; toaster: Toaster } = {
   },
 };
 
-function noop(): void {}
+const ToastContext = createContext<{ toasts: Toast[]; toaster: Toaster }>(initialState);
 
-const ToastContext = createContext<{ toast: Array<Toast>; toaster: Toaster }>(initialState);
-
-export function ToastContextProvider({
-  max,
-  duration,
-  children,
-}: PropsWithChildren<{ max: number; duration: number }>) {
-  const [toast, _setToast] = useState<Toast[]>([]);
-
+export function ToastContextProvider({ children }: PropsWithChildren) {
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const timers = useRef<number[]>([]);
   const toaster: Toaster = useMemo(
     () => ({
-      success: (message) => addToast({ type: 'success', message, goneAfter: 100 + duration }),
-      error: (message) => addToast({ type: 'error', message, goneAfter: 100 + duration }),
-      info: (message) => addToast({ type: 'info', message, goneAfter: 100 + duration }),
-      warning: (message) => addToast({ type: 'warning', message, goneAfter: 100 + duration }),
-      loading: (message) => addToast({ type: 'loading', message, goneAfter: 100 + duration }),
+      success: (message) => addToast({ type: 'success', message }),
+      error: (message) => addToast({ type: 'error', message }),
+      info: (message) => addToast({ type: 'info', message }),
+      warning: (message) => addToast({ type: 'warning', message }),
+      loading: (message) => addToast({ type: 'loading', message }),
     }),
     [],
   );
 
-  const addToast = useCallback((toast: Toast) => {
-    _setToast((prev) => [...prev.slice(1, -(max - 1)), toast]);
-  }, []);
+  const addToast = (toast: Toast) => {
+    setToasts((prev) => prev.slice(-2).concat(toast));
+    timers.current.push(
+      setTimeout(() => {
+        setToasts((prev) => {
+          const index = prev.indexOf(toast);
+          prev[index].className = 'inactive';
+          return [...prev];
+        });
+      }, 2000),
+    );
+  };
 
-  return <ToastContext.Provider value={{ toast, toaster }}>{children}</ToastContext.Provider>;
+  return <ToastContext.Provider value={{ toasts, toaster }}>{children}</ToastContext.Provider>;
 }
 
-export const useToastContext = () => {
+export const useToast = () => {
   return useContext(ToastContext);
 };

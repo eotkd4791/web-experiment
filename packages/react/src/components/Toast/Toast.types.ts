@@ -8,4 +8,8 @@ export interface Toaster {
 
 export type ToastType = 'success' | 'error' | 'warning' | 'info' | 'loading';
 
-export type Position = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+export interface Toast {
+  type: ToastType;
+  message: string;
+  className?: string;
+}

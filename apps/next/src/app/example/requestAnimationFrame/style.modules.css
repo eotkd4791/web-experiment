@@ -1,0 +1,10 @@
+body {
+  background: #333;
+  color: #ccc;
+}
+
+.ex {
+  height: 20px;
+  width: 10px;
+  background: #fcdba1;
+}

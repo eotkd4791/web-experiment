@@ -1,16 +1,29 @@
-import { Position } from './Toast.types';
+import { createPortal } from 'react-dom';
+import { useToast } from './ToastContext';
 
-export function ToastPortal({ position }: { position: Position }) {
+export function ToastPortal() {
+  const { toasts } = useToast();
   return (
-    <aside id="toast-container" className={`fixed ${positionStyle[position]}`}>
-      {}
-    </aside>
+    <>
+      {createPortal(
+        <aside
+          id="toast-container"
+          // onMouseEnter={() => toastObserver.pause()}
+          // onMouseLeave={() => toastObserver.resume()}
+        >
+          <ol className="fixed bottom-4 right-4">
+            {toasts.map((toast, index) => {
+              return (
+                <li className="rounded bg-secondary" key={`${toast.type}${toast.message}${index}`}>
+                  <i>{toast.type}</i>
+                  <h4>{toast.message}</h4>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>,
+        document.body,
+      )}
+    </>
   );
 }
-
-const positionStyle: Record<Position, string> = {
-  ['top-left']: 'top-4 left-4',
-  ['top-right']: 'top-4 right-4',
-  ['bottom-left']: 'bottom-4 left-4',
-  ['bottom-right']: 'bottom-4 right-4',
-} as const;

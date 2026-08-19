@@ -1,21 +1,12 @@
 import { PropsWithChildren } from 'react';
-import { Position } from './Toast.types';
 import { ToastContextProvider } from './ToastContext';
+import { ToastPortal } from './ToastPortal';
 
-export function ToastProvider({
-  children,
-  position = 'bottom-right',
-  max = 3,
-  duration = 2000,
-}: PropsWithChildren<{
-  position?: Position;
-  max?: number;
-  duration?: number;
-}>) {
+export function ToastProvider({ children }: PropsWithChildren) {
   return (
-    <ToastContextProvider max={max} duration={duration}>
+    <ToastContextProvider>
       {children}
-      {/* portal */}
+      <ToastPortal />
     </ToastContextProvider>
   );
 }
