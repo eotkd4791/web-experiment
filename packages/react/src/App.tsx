@@ -1,21 +1,17 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { YupResolver } from '@/examples/opensource';
+import ExampleDesignToast from '@/examples/system-design/design-toast';
+import { ToastProvider } from './components/Toast';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: Infinity,
-      gcTime: Infinity,
-    },
-  },
-});
+const queryClient = new QueryClient();
 
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <YupResolver />
-      <ReactQueryDevtools initialIsOpen={false} />
+      <ToastProvider>
+        <ExampleDesignToast />
+        <ReactQueryDevtools initialIsOpen={false} />
+      </ToastProvider>
     </QueryClientProvider>
   );
 }
